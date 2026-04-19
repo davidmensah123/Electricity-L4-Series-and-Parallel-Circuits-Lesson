@@ -1,0 +1,659 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Series and Parallel Circuits - Interactive Lesson</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <style>
+        @import url('https://fonts.googleapis.com/css2?family=Quicksand:wght@400;600;700&display=swap');
+
+        body {
+            font-family: 'Quicksand', sans-serif;
+            background-color: #f8fafc;
+            color: #1e293b;
+            font-size: 14pt;
+            line-height: 1.6;
+        }
+
+        .card {
+            background: white;
+            border-radius: 1.5rem;
+            box-shadow: 0 4px 20px rgba(0,0,0,0.05);
+            padding: 2rem;
+            margin-bottom: 2rem;
+            border: 1px solid #e2e8f0;
+        }
+
+        .btn-action {
+            background-color: #6366f1;
+            color: white;
+            padding: 0.6rem 1.4rem;
+            border-radius: 9999px;
+            font-weight: 700;
+            transition: all 0.2s;
+            cursor: pointer;
+            text-align: center;
+            border: none;
+            font-size: 11pt;
+        }
+
+        .btn-action:hover {
+            background-color: #4f46e5;
+            transform: translateY(-2px);
+        }
+
+        .marker {
+            display: inline-block;
+            margin-left: 10px;
+            font-weight: bold;
+            font-size: 1.4rem;
+        }
+        .tick { color: #10b981; }
+        .cross { color: #ef4444; }
+
+        .input-text {
+            border-bottom: 2px solid #c7d2fe;
+            background: transparent;
+            outline: none;
+            width: 100%;
+            font-weight: 600;
+            color: #4338ca;
+            padding: 4px 5px;
+            font-size: 11pt;
+        }
+
+        .feedback-note {
+            display: none;
+            font-size: 11pt;
+            margin-top: 10px;
+            padding: 12px;
+            border-radius: 8px;
+            background: #f5f3ff;
+            border-left: 4px solid #6366f1;
+        }
+
+        h1 { font-size: 3.5rem !important; }
+        h2 { font-size: 1.8rem !important; color: #312e81; }
+        h4 { font-size: 1.2rem !important; font-weight: 700; }
+
+        .drop-zone {
+            min-height: 45px;
+            border: 2px dashed #cbd5e1;
+            border-radius: 0.5rem;
+            padding: 0.2rem 0.5rem;
+            display: inline-flex;
+            align-items: center;
+            justify-content: center;
+            background: #f1f5f9;
+            min-width: 120px;
+            vertical-align: middle;
+        }
+
+        .drag-item {
+            background: white;
+            border: 2px solid #6366f1;
+            padding: 4px 10px;
+            border-radius: 0.5rem;
+            cursor: grab;
+            font-size: 10pt;
+            font-weight: 700;
+            margin: 4px;
+            display: inline-block;
+            color: #312e81;
+            user-select: none;
+        }
+
+        .circuit-wire { stroke: #334155; stroke-width: 2.5; fill: none; stroke-linecap: round; }
+        .lamp-symbol { fill: white; stroke: #1e293b; stroke-width: 2; transition: fill 0.3s; }
+        .current-dash { stroke: #fbbf24; stroke-width: 4; fill: none; stroke-dasharray: 8, 12; animation: flow 2s linear infinite; opacity: 0; transition: opacity 0.3s; }
+        
+        @keyframes flow { to { stroke-dashoffset: -40; } }
+
+        .btn-tool {
+            padding: 0.4rem 0.8rem;
+            border-radius: 0.5rem;
+            font-size: 9pt;
+            font-weight: bold;
+            cursor: pointer;
+            transition: all 0.2s;
+        }
+        .btn-tool-break { background-color: #fee2e2; color: #ef4444; border: 1px solid #fca5a5; }
+        .btn-tool-break:hover { background-color: #fecaca; }
+        .btn-tool-reset { background-color: #f1f5f9; color: #475569; border: 1px solid #cbd5e1; }
+
+        .calc-box {
+            background: #ffffff;
+            border: 1px solid #e2e8f0;
+            border-radius: 1.5rem;
+            padding: 1.5rem;
+            box-shadow: 0 2px 10px rgba(0,0,0,0.02);
+            transition: transform 0.2s;
+        }
+        .calc-box:hover { transform: translateY(-3px); border-color: #6366f1; }
+        
+        .diagram-text { font-size: 8px; font-weight: bold; fill: #1e3a8a; }
+        .battery-label { font-size: 9px; font-weight: 900; fill: #ef4444; }
+    </style>
+</head>
+<body class="p-4 md:p-8">
+
+    <div class="max-w-6xl mx-auto">
+        <!-- Header -->
+        <header class="text-center mb-10">
+            <h1 class="font-extrabold text-indigo-900 mb-2 tracking-tighter uppercase">Series and Parallel</h1>
+            <div class="flex flex-wrap justify-center gap-4 text-sm font-bold uppercase tracking-widest text-indigo-600">
+                <span>Shared Voltage</span> • <span>Same Current</span> • <span>Resistance</span> • <span>Brightness</span>
+            </div>
+        </header>
+
+        <!-- Section 1: Comparison -->
+        <section class="card border-l-8 border-indigo-500">
+            <h2 class="font-bold mb-4 underline decoration-indigo-100 underline-offset-8">1. Differences in Circuits</h2>
+            <div class="grid grid-cols-1 md:grid-cols-2 gap-8">
+                <div class="p-6 bg-slate-50 rounded-2xl border">
+                    <h4 class="text-indigo-900 text-lg mb-4">Series Circuit</h4>
+                    <svg viewBox="0 0 200 120" class="w-full h-auto mb-4">
+                        <rect x="30" y="20" width="140" height="80" class="circuit-wire" />
+                        <g transform="translate(100,20)">
+                            <line x1="-10" y1="-12" x2="-10" y2="12" stroke="black" stroke-width="2.5"/>
+                            <line x1="0" y1="-6" x2="0" y2="6" stroke="black" stroke-width="4"/>
+                            <text x="-22" y="5" class="battery-label">+</text>
+                            <text x="8" y="5" class="battery-label">-</text>
+                        </g>
+                        <g transform="translate(60,100)"><circle r="12" class="lamp-symbol"/><line x1="-8" y1="-8" x2="8" y2="8" stroke="black" stroke-width="1.5"/><line x1="-8" y1="8" x2="8" y2="-8" stroke="black" stroke-width="1.5"/></g>
+                        <g transform="translate(140,100)"><circle r="12" class="lamp-symbol"/><line x1="-8" y1="-8" x2="8" y2="8" stroke="black" stroke-width="1.5"/><line x1="-8" y1="8" x2="8" y2="-8" stroke="black" stroke-width="1.5"/></g>
+                    </svg>
+                    <ul class="text-sm list-disc list-inside space-y-1">
+                        <li>One single loop.</li>
+                        <li>Wire break = all bulbs turn off.</li>
+                        <li>Current is the <b>same</b> everywhere.</li>
+                        <li>Voltage is <b>shared</b> between components.</li>
+                    </ul>
+                </div>
+                <div class="p-6 bg-slate-50 rounded-2xl border">
+                    <h4 class="text-indigo-900 text-lg mb-4">Parallel Circuit</h4>
+                    <svg viewBox="0 0 200 120" class="w-full h-auto mb-4">
+                        <path d="M 60 20 H 140 M 60 20 V 100 H 140 V 20 M 60 60 H 140" class="circuit-wire" />
+                        <g transform="translate(100,20)">
+                            <line x1="-10" y1="-12" x2="-10" y2="12" stroke="black" stroke-width="2.5"/>
+                            <line x1="0" y1="-6" x2="0" y2="6" stroke="black" stroke-width="4"/>
+                            <text x="-22" y="5" class="battery-label">+</text>
+                            <text x="8" y="5" class="battery-label">-</text>
+                        </g>
+                        <g transform="translate(100,60)"><circle r="12" class="lamp-symbol"/><line x1="-8" y1="-8" x2="8" y2="8" stroke="black" stroke-width="1.5"/><line x1="-8" y1="8" x2="8" y2="-8" stroke="black" stroke-width="1.5"/></g>
+                        <g transform="translate(100,100)"><circle r="12" class="lamp-symbol"/><line x1="-8" y1="-8" x2="8" y2="8" stroke="black" stroke-width="1.5"/><line x1="-8" y1="8" x2="8" y2="-8" stroke="black" stroke-width="1.5"/></g>
+                    </svg>
+                    <ul class="text-sm list-disc list-inside space-y-1">
+                        <li>Separate loops/branches.</li>
+                        <li>Wire break = other branch stays on.</li>
+                        <li>Current is <b>shared</b> between branches.</li>
+                        <li>Voltage is the <b>same</b> in each loop.</li>
+                    </ul>
+                </div>
+            </div>
+        </section>
+
+        <!-- Section 2: Interactive Simulations -->
+        <section class="card border-t-8 border-yellow-500">
+            <h2 class="font-bold mb-6 underline decoration-yellow-100 underline-offset-8">2. Interactive Circuit Lab</h2>
+            <div class="grid grid-cols-1 lg:grid-cols-2 gap-8">
+                <!-- Series Simulation -->
+                <div class="p-6 bg-slate-900 rounded-3xl border border-slate-700 text-white">
+                    <div class="flex items-center justify-between mb-4">
+                        <h4 class="text-yellow-400 uppercase text-xs">Series Lab</h4>
+                        <button onclick="resetSeries()" class="btn-tool btn-tool-reset">Reset</button>
+                    </div>
+                    <svg viewBox="0 0 240 160" class="w-full h-auto">
+                        <rect x="40" y="30" width="160" height="100" class="circuit-wire" stroke="rgba(255,255,255,0.3)" />
+                        <path id="ser-flow" d="M 120 30 H 40 V 130 H 200 V 30 H 120" class="current-dash" style="opacity: 1;" />
+                        <g transform="translate(120,30)">
+                            <line x1="-12" y1="-12" x2="-12" y2="12" stroke="white" stroke-width="3"/>
+                            <line x1="0" y1="-6" x2="0" y2="6" stroke="white" stroke-width="5"/>
+                            <text x="-28" y="5" fill="#f87171" font-size="10" font-weight="bold">+</text>
+                        </g>
+                        <g transform="translate(80,130)" id="ser-b1-group">
+                            <circle r="15" class="lamp-symbol" id="ser-b1-glow" fill="#fef08a" />
+                            <line x1="-8" y1="-8" x2="8" y2="8" stroke="black" stroke-width="2"/><line x1="-8" y1="8" x2="8" y2="-8" stroke="black" stroke-width="2"/>
+                            <line id="ser-b1-cross-1" x1="-12" y1="-12" x2="12" y2="12" stroke="#ef4444" stroke-width="5" style="opacity:0" />
+                            <line id="ser-b1-cross-2" x1="12" y1="-12" x2="-12" y2="12" stroke="#ef4444" stroke-width="5" style="opacity:0" />
+                        </g>
+                        <g transform="translate(160,130)" id="ser-b2-group">
+                            <circle r="15" class="lamp-symbol" id="ser-b2-glow" fill="#fef08a" />
+                            <line x1="-8" y1="-8" x2="8" y2="8" stroke="black" stroke-width="2"/><line x1="-8" y1="8" x2="8" y2="-8" stroke="black" stroke-width="2"/>
+                            <line id="ser-b2-cross-1" x1="-12" y1="-12" x2="12" y2="12" stroke="#ef4444" stroke-width="5" style="opacity:0" />
+                            <line id="ser-b2-cross-2" x1="12" y1="-12" x2="-12" y2="12" stroke="#ef4444" stroke-width="5" style="opacity:0" />
+                        </g>
+                    </svg>
+                    <div class="grid grid-cols-2 gap-2 mt-4">
+                        <button onclick="breakSeries(1)" class="btn-tool btn-tool-break">Break Bulb 1</button>
+                        <button onclick="breakSeries(2)" class="btn-tool btn-tool-break">Break Bulb 2</button>
+                    </div>
+                </div>
+
+                <!-- Parallel Simulation -->
+                <div class="p-6 bg-slate-900 rounded-3xl border border-slate-700 text-white">
+                    <div class="flex items-center justify-between mb-4">
+                        <h4 class="text-yellow-400 uppercase text-xs">Parallel Lab</h4>
+                        <button onclick="resetParallel()" class="btn-tool btn-tool-reset">Reset</button>
+                    </div>
+                    <svg viewBox="0 0 240 160" class="w-full h-auto">
+                        <path d="M 120 30 H 60 V 130 H 180 V 30 H 120 M 60 70 H 180 M 60 110 H 180" class="circuit-wire" stroke="rgba(255,255,255,0.2)" />
+                        <path id="par-flow-main" d="M 120 30 H 60 V 130 H 180 V 30 H 120" class="current-dash" style="opacity: 1;" />
+                        <path id="par-flow-b1-dash" d="M 60 70 H 180" class="current-dash" style="opacity: 1;" />
+                        <path id="par-flow-b2-dash" d="M 60 110 H 180" class="current-dash" style="opacity: 1;" />
+                        <g transform="translate(120,30)">
+                            <line x1="-12" y1="-12" x2="-12" y2="12" stroke="white" stroke-width="3"/>
+                            <line x1="0" y1="-6" x2="0" y2="6" stroke="white" stroke-width="5"/>
+                            <text x="-28" y="5" fill="#f87171" font-size="10" font-weight="bold">+</text>
+                        </g>
+                        <g transform="translate(120,70)">
+                            <circle r="15" class="lamp-symbol" id="par-b1-glow" fill="#fef08a" />
+                            <line x1="-8" y1="-8" x2="8" y2="8" stroke="black" stroke-width="2"/><line x1="-8" y1="8" x2="8" y2="-8" stroke="black" stroke-width="2"/>
+                            <line id="par-b1-cross-1" x1="-12" y1="-12" x2="12" y2="12" stroke="#ef4444" stroke-width="5" style="opacity:0" />
+                            <line id="par-b1-cross-2" x1="12" y1="-12" x2="-12" y2="12" stroke="#ef4444" stroke-width="5" style="opacity:0" />
+                        </g>
+                        <g transform="translate(120,110)">
+                            <circle r="15" class="lamp-symbol" id="par-b2-glow" fill="#fef08a" />
+                            <line x1="-8" y1="-8" x2="8" y2="8" stroke="black" stroke-width="2"/><line x1="-8" y1="8" x2="8" y2="-8" stroke="black" stroke-width="2"/>
+                            <line id="par-b2-cross-1" x1="-12" y1="-12" x2="12" y2="12" stroke="#ef4444" stroke-width="5" style="opacity:0" />
+                            <line id="par-b2-cross-2" x1="12" y1="-12" x2="-12" y2="12" stroke="#ef4444" stroke-width="5" style="opacity:0" />
+                        </g>
+                    </svg>
+                    <div class="grid grid-cols-2 gap-2 mt-4">
+                        <button onclick="breakParallel(1)" class="btn-tool btn-tool-break">Break Bulb 1</button>
+                        <button onclick="breakParallel(2)" class="btn-tool btn-tool-break">Break Bulb 2</button>
+                    </div>
+                </div>
+            </div>
+        </section>
+
+        <!-- Section 3: Calculation Tasks -->
+        <section class="card border-l-8 border-indigo-600">
+            <h2 class="font-bold mb-6 underline decoration-indigo-100 underline-offset-8">3. Calculation Challenges</h2>
+            <div class="space-y-12">
+                <!-- Series Calculations -->
+                <div>
+                    <h4 class="text-indigo-900 mb-6 uppercase border-b pb-2">Series Calculations</h4>
+                    <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6">
+                        <div class="calc-box text-xs space-y-4">
+                            <p class="font-bold text-center">Problem S1</p>
+                            <svg viewBox="0 0 100 60" class="mx-auto w-32">
+                                <rect x="15" y="15" width="70" height="35" class="circuit-wire" />
+                                <g transform="translate(50,15)">
+                                    <line x1="-5" y1="-6" x2="-5" y2="6" stroke="black" stroke-width="1.5"/><line x1="0" y1="-3" x2="0" y2="3" stroke="black" stroke-width="2.5"/>
+                                </g>
+                                <text x="65" y="18" class="diagram-text">3V</text>
+                                <g transform="translate(30,50)"><circle r="8" class="lamp-symbol" /><line x1="-4" y1="-4" x2="4" y2="4" stroke="black"/><line x1="-4" y1="4" x2="4" y2="-4" stroke="black"/></g>
+                                <g transform="translate(70,50)"><circle r="8" class="lamp-symbol" /><line x1="-4" y1="-4" x2="4" y2="4" stroke="black"/><line x1="-4" y1="4" x2="4" y2="-4" stroke="black"/></g>
+                                <text x="30" y="38" text-anchor="middle" class="diagram-text">1.5V</text>
+                                <text x="70" y="38" text-anchor="middle" class="diagram-text">? V</text>
+                            </svg>
+                            <div class="flex items-center gap-2 px-2">
+                                <input type="number" id="calc-s1" class="input-text" placeholder="Value">
+                                <button onclick="markSimple('calc-s1', 1.5)" class="btn-action !py-1 !px-3">Mark</button>
+                                <span id="mark-calc-s1" class="marker"></span>
+                            </div>
+                        </div>
+                        <div class="calc-box text-xs space-y-4">
+                            <p class="font-bold text-center">Problem S2</p>
+                            <svg viewBox="0 0 100 60" class="mx-auto w-32">
+                                <rect x="15" y="15" width="70" height="35" class="circuit-wire" />
+                                <g transform="translate(50,15)">
+                                    <line x1="-5" y1="-6" x2="-5" y2="6" stroke="black" stroke-width="1.5"/><line x1="0" y1="-3" x2="0" y2="3" stroke="black" stroke-width="2.5"/>
+                                </g>
+                                <text x="65" y="18" class="diagram-text">2.5V</text>
+                                <g transform="translate(30,50)"><circle r="8" class="lamp-symbol" /><line x1="-4" y1="-4" x2="4" y2="4" stroke="black"/><line x1="-4" y1="4" x2="4" y2="-4" stroke="black"/></g>
+                                <g transform="translate(70,50)"><circle r="8" class="lamp-symbol" /><line x1="-4" y1="-4" x2="4" y2="4" stroke="black"/><line x1="-4" y1="4" x2="4" y2="-4" stroke="black"/></g>
+                                <text x="30" y="38" text-anchor="middle" class="diagram-text">1.5V</text>
+                                <text x="70" y="38" text-anchor="middle" class="diagram-text">? V</text>
+                            </svg>
+                            <div class="flex items-center gap-2 px-2">
+                                <input type="number" id="calc-s2" class="input-text" placeholder="Value">
+                                <button onclick="markSimple('calc-s2', 1)" class="btn-action !py-1 !px-3">Mark</button>
+                                <span id="mark-calc-s2" class="marker"></span>
+                            </div>
+                        </div>
+                        <div class="calc-box text-xs space-y-4">
+                            <p class="font-bold text-center">Problem S3</p>
+                            <svg viewBox="0 0 100 60" class="mx-auto w-32">
+                                <rect x="15" y="15" width="70" height="35" class="circuit-wire" />
+                                <g transform="translate(50,15)">
+                                    <line x1="-5" y1="-6" x2="-5" y2="6" stroke="black" stroke-width="1.5"/><line x1="0" y1="-3" x2="0" y2="3" stroke="black" stroke-width="2.5"/>
+                                </g>
+                                <text x="65" y="18" class="diagram-text">? V</text>
+                                <g transform="translate(30,50)"><circle r="8" class="lamp-symbol" /><line x1="-4" y1="-4" x2="4" y2="4" stroke="black"/><line x1="-4" y1="4" x2="4" y2="-4" stroke="black"/></g>
+                                <g transform="translate(70,50)"><circle r="8" class="lamp-symbol" /><line x1="-4" y1="-4" x2="4" y2="4" stroke="black"/><line x1="-4" y1="4" x2="4" y2="-4" stroke="black"/></g>
+                                <text x="30" y="38" text-anchor="middle" class="diagram-text">1.5V</text>
+                                <text x="70" y="38" text-anchor="middle" class="diagram-text">3.0V</text>
+                            </svg>
+                            <div class="flex items-center gap-2 px-2">
+                                <input type="number" id="calc-s3" class="input-text" placeholder="Value">
+                                <button onclick="markSimple('calc-s3', 4.5)" class="btn-action !py-1 !px-3">Mark</button>
+                                <span id="mark-calc-s3" class="marker"></span>
+                            </div>
+                        </div>
+                        <div class="calc-box text-xs space-y-4">
+                            <p class="font-bold text-center">Problem S4</p>
+                            <svg viewBox="0 0 100 60" class="mx-auto w-32">
+                                <rect x="15" y="15" width="70" height="35" class="circuit-wire" />
+                                <circle cx="50" cy="15" r="5" fill="white" stroke="black"/><text x="50" y="17.5" text-anchor="middle" font-size="5" font-weight="bold">A</text>
+                                <text x="50" y="7" text-anchor="middle" class="diagram-text">0.14A</text>
+                                <g transform="translate(30,50)"><circle r="8" class="lamp-symbol" /><line x1="-4" y1="-4" x2="4" y2="4" stroke="black"/><line x1="-4" y1="4" x2="4" y2="-4" stroke="black"/></g>
+                                <g transform="translate(70,50)"><circle r="8" class="lamp-symbol" /><line x1="-4" y1="-4" x2="4" y2="4" stroke="black"/><line x1="-4" y1="4" x2="4" y2="-4" stroke="black"/></g>
+                                <circle cx="50" cy="50" r="5" fill="white" stroke="black"/><text x="50" y="52.5" text-anchor="middle" font-size="5" font-weight="bold">A</text>
+                                <text x="50" y="42" text-anchor="middle" class="diagram-text">? A</text>
+                            </svg>
+                            <div class="flex items-center gap-2 px-2">
+                                <input type="number" id="calc-s4" class="input-text" placeholder="Value">
+                                <button onclick="markSimple('calc-s4', 0.14)" class="btn-action !py-1 !px-3">Mark</button>
+                                <span id="mark-calc-s4" class="marker"></span>
+                            </div>
+                        </div>
+                        <div class="calc-box text-xs space-y-4">
+                            <p class="font-bold text-center">Problem S5</p>
+                            <svg viewBox="0 0 100 60" class="mx-auto w-32">
+                                <rect x="15" y="15" width="70" height="35" class="circuit-wire" />
+                                <text x="35" y="10" class="diagram-text">0.75A</text>
+                                <g transform="translate(30,50)"><circle r="8" class="lamp-symbol" /><line x1="-4" y1="-4" x2="4" y2="4" stroke="black"/><line x1="-4" y1="4" x2="4" y2="-4" stroke="black"/></g>
+                                <g transform="translate(70,50)"><circle r="8" class="lamp-symbol" /><line x1="-4" y1="-4" x2="4" y2="4" stroke="black"/><line x1="-4" y1="4" x2="4" y2="-4" stroke="black"/></g>
+                                <circle cx="75" cy="50" r="5" fill="white" stroke="black"/><text x="75" y="52.5" text-anchor="middle" font-size="5" font-weight="bold">A</text>
+                                <text x="75" y="42" text-anchor="middle" class="diagram-text">? A</text>
+                            </svg>
+                            <div class="flex items-center gap-2 px-2">
+                                <input type="number" id="calc-s5" class="input-text" placeholder="Value">
+                                <button onclick="markSimple('calc-s5', 0.75)" class="btn-action !py-1 !px-3">Mark</button>
+                                <span id="mark-calc-s5" class="marker"></span>
+                            </div>
+                        </div>
+                        <div class="calc-box text-xs space-y-4">
+                            <p class="font-bold text-center">Problem S6</p>
+                            <svg viewBox="0 0 100 60" class="mx-auto w-32">
+                                <rect x="15" y="15" width="70" height="35" class="circuit-wire" />
+                                <text x="80" y="30" class="diagram-text">2.4A</text>
+                                <g transform="translate(50,50)"><circle r="8" class="lamp-symbol" /><line x1="-4" y1="-4" x2="4" y2="4" stroke="black"/><line x1="-4" y1="4" x2="4" y2="-4" stroke="black"/></g>
+                                <text x="20" y="30" class="diagram-text">? A</text>
+                            </svg>
+                            <div class="flex items-center gap-2 px-2">
+                                <input type="number" id="calc-s6" class="input-text" placeholder="Value">
+                                <button onclick="markSimple('calc-s6', 2.4)" class="btn-action !py-1 !px-3">Mark</button>
+                                <span id="mark-calc-s6" class="marker"></span>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Parallel Calculations -->
+                <div>
+                    <h4 class="text-indigo-900 mb-6 uppercase border-b pb-2">Parallel Calculations</h4>
+                    <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6">
+                        <div class="calc-box text-xs space-y-4">
+                            <p class="font-bold text-center">Problem P1 (Current)</p>
+                            <svg viewBox="0 0 100 70" class="mx-auto w-32">
+                                <path d="M 20 20 H 80 M 20 20 V 60 H 80 V 20 M 20 40 H 80" class="circuit-wire" />
+                                <text x="50" y="15" class="diagram-text">4A Total</text>
+                                <g transform="translate(50,40)"><circle r="6" class="lamp-symbol" /><line x1="-3" y1="-3" x2="3" y2="3" stroke="black"/><line x1="-3" y1="3" x2="3" y2="-3" stroke="black"/></g>
+                                <g transform="translate(50,60)"><circle r="6" class="lamp-symbol" /><line x1="-3" y1="-3" x2="3" y2="3" stroke="black"/><line x1="-3" y1="3" x2="3" y2="-3" stroke="black"/></g>
+                                <text x="85" y="42" class="diagram-text">? A</text>
+                            </svg>
+                            <div class="flex items-center gap-2 px-2">
+                                <input type="number" id="calc-p1" class="input-text" placeholder="Branch">
+                                <button onclick="markSimple('calc-p1', 2)" class="btn-action !py-1 !px-3">Mark</button>
+                                <span id="mark-calc-p1" class="marker"></span>
+                            </div>
+                        </div>
+                        <div class="calc-box text-xs space-y-4">
+                            <p class="font-bold text-center">Problem P2 (Current)</p>
+                            <svg viewBox="0 0 100 70" class="mx-auto w-32">
+                                <path d="M 20 20 H 80 M 20 20 V 60 H 80 V 20 M 20 40 H 80" class="circuit-wire" />
+                                <text x="50" y="15" class="diagram-text">? A Total</text>
+                                <g transform="translate(50,40)"><circle r="6" class="lamp-symbol" /><line x1="-3" y1="-3" x2="3" y2="3" stroke="black"/><line x1="-3" y1="3" x2="3" y2="-3" stroke="black"/></g>
+                                <g transform="translate(50,60)"><circle r="6" class="lamp-symbol" /><line x1="-3" y1="-3" x2="3" y2="3" stroke="black"/><line x1="-3" y1="3" x2="3" y2="-3" stroke="black"/></g>
+                                <text x="85" y="42" class="diagram-text">1.5A</text><text x="85" y="62" class="diagram-text">1.5A</text>
+                            </svg>
+                            <div class="flex items-center gap-2 px-2">
+                                <input type="number" id="calc-p2" class="input-text" placeholder="Total">
+                                <button onclick="markSimple('calc-p2', 3)" class="btn-action !py-1 !px-3">Mark</button>
+                                <span id="mark-calc-p2" class="marker"></span>
+                            </div>
+                        </div>
+                        <div class="calc-box text-xs space-y-4">
+                            <p class="font-bold text-center">Problem P7 (Current)</p>
+                            <svg viewBox="0 0 100 70" class="mx-auto w-32">
+                                <path d="M 20 20 H 80 M 20 20 V 60 H 80 V 20 M 20 40 H 80" class="circuit-wire" />
+                                <text x="50" y="15" class="diagram-text">1.2A Total</text>
+                                <g transform="translate(50,40)"><circle r="6" class="lamp-symbol" /><line x1="-3" y1="-3" x2="3" y2="3" stroke="black"/><line x1="-3" y1="3" x2="3" y2="-3" stroke="black"/></g>
+                                <g transform="translate(50,60)"><circle r="6" class="lamp-symbol" /><line x1="-3" y1="-3" x2="3" y2="3" stroke="black"/><line x1="-3" y1="3" x2="3" y2="-3" stroke="black"/></g>
+                                <text x="85" y="42" class="diagram-text">0.6A</text><text x="85" y="62" class="diagram-text">? A</text>
+                            </svg>
+                            <div class="flex items-center gap-2 px-2">
+                                <input type="number" id="calc-p7" class="input-text" placeholder="Branch">
+                                <button onclick="markSimple('calc-p7', 0.6)" class="btn-action !py-1 !px-3">Mark</button>
+                                <span id="mark-calc-p7" class="marker"></span>
+                            </div>
+                        </div>
+                        <div class="calc-box text-xs space-y-4">
+                            <p class="font-bold text-center">Problem P4 (Voltage)</p>
+                            <svg viewBox="0 0 100 70" class="mx-auto w-32">
+                                <path d="M 20 20 H 80 M 20 20 V 60 H 80 V 20 M 20 40 H 80" class="circuit-wire" />
+                                <g transform="translate(50,20)">
+                                    <line x1="-5" y1="-6" x2="-5" y2="6" stroke="black" stroke-width="1.5"/><line x1="0" y1="-3" x2="0" y2="3" stroke="black" stroke-width="2.5"/>
+                                </g>
+                                <text x="65" y="15" class="diagram-text">3V</text>
+                                <g transform="translate(50,40)"><circle r="6" class="lamp-symbol" /><line x1="-3" y1="-3" x2="3" y2="3" stroke="black"/><line x1="-3" y1="3" x2="3" y2="-3" stroke="black"/></g>
+                                <g transform="translate(50,60)"><circle r="6" class="lamp-symbol" /><line x1="-3" y1="-3" x2="3" y2="3" stroke="black"/><line x1="-3" y1="3" x2="3" y2="-3" stroke="black"/></g>
+                                <text x="85" y="42" class="diagram-text">? V</text>
+                                <text x="85" y="62" class="diagram-text">? V</text>
+                            </svg>
+                            <div class="flex items-center gap-2 px-2">
+                                <input type="number" id="calc-p4" class="input-text" placeholder="Value">
+                                <button onclick="markSimple('calc-p4', 3)" class="btn-action !py-1 !px-3">Mark</button>
+                                <span id="mark-calc-p4" class="marker"></span>
+                            </div>
+                        </div>
+                        <div class="calc-box text-xs space-y-4">
+                            <p class="font-bold text-center">Problem P5 (Voltage)</p>
+                            <svg viewBox="0 0 100 70" class="mx-auto w-32">
+                                <path d="M 20 20 H 80 M 20 20 V 60 H 80 V 20 M 20 40 H 80" class="circuit-wire" />
+                                <g transform="translate(50,20)">
+                                    <line x1="-5" y1="-6" x2="-5" y2="6" stroke="black" stroke-width="1.5"/><line x1="0" y1="-3" x2="0" y2="3" stroke="black" stroke-width="2.5"/>
+                                </g>
+                                <text x="65" y="15" class="diagram-text">? V</text>
+                                <g transform="translate(50,40)"><circle r="6" class="lamp-symbol" /><line x1="-3" y1="-3" x2="3" y2="3" stroke="black"/><line x1="-3" y1="3" x2="3" y2="-3" stroke="black"/></g>
+                                <g transform="translate(50,60)"><circle r="6" class="lamp-symbol" /><line x1="-3" y1="-3" x2="3" y2="3" stroke="black"/><line x1="-3" y1="3" x2="3" y2="-3" stroke="black"/></g>
+                                <text x="85" y="42" class="diagram-text">2V</text>
+                            </svg>
+                            <div class="flex items-center gap-2 px-2">
+                                <input type="number" id="calc-p5" class="input-text" placeholder="Source">
+                                <button onclick="markSimple('calc-p5', 2)" class="btn-action !py-1 !px-3">Mark</button>
+                                <span id="mark-calc-p5" class="marker"></span>
+                            </div>
+                        </div>
+                        <div class="calc-box text-xs space-y-4">
+                            <p class="font-bold text-center">Problem P6 (Current)</p>
+                            <svg viewBox="0 0 100 70" class="mx-auto w-32">
+                                <path d="M 20 20 H 80 M 20 20 V 60 H 80 V 20 M 20 40 H 80" class="circuit-wire" />
+                                <text x="50" y="15" class="diagram-text">0.8A Total</text>
+                                <g transform="translate(50,40)"><circle r="6" class="lamp-symbol" /><line x1="-3" y1="-3" x2="3" y2="3" stroke="black"/><line x1="-3" y1="3" x2="3" y2="-3" stroke="black"/></g>
+                                <g transform="translate(50,60)"><circle r="6" class="lamp-symbol" /><line x1="-3" y1="-3" x2="3" y2="3" stroke="black"/><line x1="-3" y1="3" x2="3" y2="-3" stroke="black"/></g>
+                                <text x="85" y="42" class="diagram-text">? A</text>
+                            </svg>
+                            <div class="flex items-center gap-2 px-2">
+                                <input type="number" id="calc-p6" class="input-text" placeholder="Value">
+                                <button onclick="markSimple('calc-p6', 0.4)" class="btn-action !py-1 !px-3">Mark</button>
+                                <span id="mark-calc-p6" class="marker"></span>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </section>
+
+        <!-- Section 4: Interactive Rules -->
+        <section class="card border-t-8 border-indigo-400">
+            <h2 class="font-bold mb-4 underline decoration-indigo-100 underline-offset-8">4. How Current Changes</h2>
+            <div class="bg-indigo-50 p-8 rounded-3xl space-y-6">
+                <div id="word-bank" class="flex flex-wrap gap-2 justify-center mb-6">
+                    <div class="drag-item" draggable="true" id="wb-increases">increases</div>
+                    <div class="drag-item" draggable="true" id="wb-brighter">brighter</div>
+                    <div class="drag-item" draggable="true" id="wb-decreases">decreases</div>
+                    <div class="drag-item" draggable="true" id="wb-resistance">resistance</div>
+                    <div class="drag-item" draggable="true" id="wb-dimmer">dimmer</div>
+                    <div class="drag-item" draggable="true" id="wb-same">same</div>
+                </div>
+                
+                <div class="leading-loose text-sm">
+                    <p>If another cell is added, the current <span class="drop-zone" id="dz-increases"></span> and the bulb becomes <span class="drop-zone" id="dz-brighter"></span>.</p>
+                    <p class="mt-4">If an identical bulb is added in series, the current <span class="drop-zone" id="dz-decreases"></span> because there is greater <span class="drop-zone" id="dz-resistance"></span> in the circuit. The bulbs get <span class="drop-zone" id="dz-dimmer"></span>. However, if an identical bulb is added in parallel, the brightness stays the <span class="drop-zone" id="dz-same"></span>.</p>
+                </div>
+                
+                <button onclick="checkCircuitGaps()" class="btn-action w-full mt-6">Check Rules</button>
+                <div id="gaps-fb" class="text-center font-bold text-sm mt-2"></div>
+            </div>
+        </section>
+
+        <!-- Section 5: Categorisation Plenary -->
+        <section class="card border-t-8 border-indigo-800 bg-indigo-950 text-white">
+            <h2 class="text-indigo-300 font-extrabold mb-8 text-center uppercase tracking-tighter">Plenary: Property Sort</h2>
+            
+            <div id="sort-bank" class="flex flex-wrap justify-center gap-3 mb-10 p-6 bg-indigo-900/50 rounded-3xl border border-indigo-800">
+                <div class="drag-item !border-none !bg-indigo-100" draggable="true" id="sort-s1">Current same everywhere</div>
+                <div class="drag-item !border-none !bg-indigo-100" draggable="true" id="sort-p1">Current shared</div>
+                <div class="drag-item !border-none !bg-indigo-100" draggable="true" id="sort-p2">Voltage same in each loop</div>
+                <div class="drag-item !border-none !bg-indigo-100" draggable="true" id="sort-s2">Voltage shared</div>
+                <div class="drag-item !border-none !bg-indigo-100" draggable="true" id="sort-p3">Buildings/House wiring</div>
+                <div class="drag-item !border-none !bg-indigo-100" draggable="true" id="sort-s3">Old Christmas lights</div>
+                <div class="drag-item !border-none !bg-indigo-100" draggable="true" id="sort-s4">Adding bulbs makes them dimmer</div>
+                <div class="drag-item !border-none !bg-indigo-100" draggable="true" id="sort-p4">Adding bulbs: same brightness</div>
+            </div>
+
+            <div class="grid grid-cols-1 md:grid-cols-2 gap-8 h-80">
+                <div class="flex flex-col">
+                    <h4 class="text-center mb-2 text-indigo-300 uppercase">Series</h4>
+                    <div class="drop-zone flex-1 !w-full !flex-col !justify-start !p-4 !min-h-0 overflow-y-auto" id="dz-sort-series"></div>
+                </div>
+                <div class="flex flex-col">
+                    <h4 class="text-center mb-2 text-indigo-300 uppercase">Parallel</h4>
+                    <div class="drop-zone flex-1 !w-full !flex-col !justify-start !p-4 !min-h-0 overflow-y-auto" id="dz-sort-parallel"></div>
+                </div>
+            </div>
+            
+            <div class="text-center mt-10">
+                <button onclick="checkSort()" class="btn-action !bg-white !text-indigo-950 px-16 py-4 text-xl font-extrabold uppercase hover:bg-indigo-50 shadow-xl">Verify Sort</button>
+                <div id="sort-result" class="mt-6 text-2xl font-bold text-indigo-300 h-10"></div>
+            </div>
+        </section>
+    </div>
+
+    <footer class="py-12 text-center text-slate-500 text-xs uppercase tracking-widest border-t mt-10">
+        <p>© 2026 Science Mastery Series • Electricity Module 4 • Circuit Types</p>
+    </footer>
+
+    <script>
+        // --- Simulation Logic ---
+        function breakSeries(num) {
+            document.getElementById('ser-b1-cross-1').style.opacity = 1;
+            document.getElementById('ser-b1-cross-2').style.opacity = 1;
+            document.getElementById('ser-b2-cross-1').style.opacity = 1;
+            document.getElementById('ser-b2-cross-2').style.opacity = 1;
+            document.getElementById('ser-b1-glow').setAttribute('fill', 'white');
+            document.getElementById('ser-b2-glow').setAttribute('fill', 'white');
+            document.getElementById('ser-flow').style.opacity = 0;
+        }
+
+        function resetSeries() {
+            ['ser-b1-cross-1', 'ser-b1-cross-2', 'ser-b2-cross-1', 'ser-b2-cross-2'].forEach(id => document.getElementById(id).style.opacity = 0);
+            document.getElementById('ser-b1-glow').setAttribute('fill', '#fef08a');
+            document.getElementById('ser-b2-glow').setAttribute('fill', '#fef08a');
+            document.getElementById('ser-flow').style.opacity = 1;
+        }
+
+        function breakParallel(num) {
+            document.getElementById('par-b' + num + '-cross-1').style.opacity = 1;
+            document.getElementById('par-b' + num + '-cross-2').style.opacity = 1;
+            document.getElementById('par-b' + num + '-glow').setAttribute('fill', 'white');
+            document.getElementById('par-flow-b' + num + '-dash').style.opacity = 0;
+            const b1Op = parseFloat(document.getElementById('par-b1-cross-1').style.opacity);
+            const b2Op = parseFloat(document.getElementById('par-b2-cross-1').style.opacity);
+            if (b1Op === 1 && b2Op === 1) document.getElementById('par-flow-main').style.opacity = 0;
+        }
+
+        function resetParallel() {
+            ['par-b1-cross-1', 'par-b1-cross-2', 'par-b2-cross-1', 'par-b2-cross-2'].forEach(id => document.getElementById(id).style.opacity = 0);
+            document.getElementById('par-b1-glow').setAttribute('fill', '#fef08a');
+            document.getElementById('par-b2-glow').setAttribute('fill', '#fef08a');
+            document.getElementById('par-flow-b1-dash').style.opacity = 1;
+            document.getElementById('par-flow-b2-dash').style.opacity = 1;
+            document.getElementById('par-flow-main').style.opacity = 1;
+        }
+
+        // --- Drag and Drop ---
+        let draggedItem = null;
+        function initDND() {
+            document.querySelectorAll('.drag-item').forEach(item => {
+                item.addEventListener('dragstart', () => { draggedItem = item; item.style.opacity = '0.5'; });
+                item.addEventListener('dragend', () => { item.style.opacity = '1'; draggedItem = null; });
+            });
+            document.querySelectorAll('.drop-zone').forEach(zone => {
+                zone.addEventListener('dragover', e => e.preventDefault());
+                zone.addEventListener('drop', e => {
+                    e.preventDefault();
+                    if (draggedItem) {
+                        if (zone.id.startsWith('dz-') && !zone.id.startsWith('dz-sort')) {
+                            if (zone.children.length > 0) {
+                                document.getElementById('word-bank').appendChild(zone.children[0]);
+                            }
+                        }
+                        zone.appendChild(draggedItem);
+                    }
+                });
+            });
+        }
+
+        // --- Marking Logic ---
+        function markSimple(id, correct) {
+            const val = parseFloat(document.getElementById(id).value);
+            const mark = document.getElementById('mark-' + id);
+            mark.innerHTML = (val === correct) ? '<span class="tick">✓</span>' : '<span class="cross">✗</span>';
+        }
+
+        function checkCircuitGaps() {
+            const solutions = {
+                'dz-increases': 'wb-increases',
+                'dz-brighter': 'wb-brighter',
+                'dz-decreases': 'wb-decreases',
+                'dz-resistance': 'wb-resistance',
+                'dz-dimmer': 'wb-dimmer',
+                'dz-same': 'wb-same'
+            };
+            let score = 0;
+            for (let id in solutions) {
+                const zone = document.getElementById(id);
+                if (zone.children.length > 0 && zone.children[0].id === solutions[id]) {
+                    score++;
+                    zone.style.borderColor = '#10b981';
+                } else {
+                    zone.style.borderColor = '#ef4444';
+                }
+            }
+            const fb = document.getElementById('gaps-fb');
+            fb.innerText = score === 6 ? "✓ Correct!" : `Score: ${score}/6.`;
+            fb.style.color = score === 6 ? "#10b981" : "#ef4444";
+        }
+
+        function checkSort() {
+            const seriesIds = Array.from(document.getElementById('dz-sort-series').children).map(c => c.id);
+            const parallelIds = Array.from(document.getElementById('dz-sort-parallel').children).map(c => c.id);
+            const sReq = ['sort-s1', 'sort-s2', 'sort-s3', 'sort-s4'];
+            const pReq = ['sort-p1', 'sort-p2', 'sort-p3', 'sort-p4'];
+            const sMatch = seriesIds.length === 4 && seriesIds.every(id => sReq.includes(id));
+            const pMatch = parallelIds.length === 4 && parallelIds.every(id => pReq.includes(id));
+            const res = document.getElementById('sort-result');
+            res.innerText = (sMatch && pMatch) ? "PERFECT! Rules Mastered." : "Misplaced items. Try again.";
+            res.style.color = (sMatch && pMatch) ? "#4ade80" : "#f87171";
+        }
+
+        window.onload = initDND;
+    </script>
+</body>
+</html>
